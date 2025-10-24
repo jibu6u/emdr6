@@ -149,7 +149,7 @@
     ampz: 0.45,
     randomize: true,
     // NEW
-    moveMode: 'random', // 'random' | 'presetAB'
+    moveMode: 'random', // 'random' | 'presetAB' | 'mobiusA' | 'mobiusB'
     presetRepeatA: 3,   // A(왼쪽 대각) 패턴 반복 후 B(오른쪽 대각) 1회
   };
 
@@ -359,19 +359,15 @@
   sizeEl.addEventListener('input',  e=>{ params.sphereScale = Number(e.target.value); applyAppearance(); });
   speedEl.addEventListener('input', e=>{ params.moveSpeed = Number(e.target.value); });
   dwellEl.addEventListener('input', e=>{ params.dwell = Number(e.target.value); });
-  baseEl.addEventListener('input',  e=>{ params.base = Number(e.target.value); if (params.moveMode!=='random') resetMotion(false); }); if (params.moveMode==='presetAB') resetPreset(false); });
-  ampxEl.addEventListener('input',  e=>{ params.ampx = Math.max(0.01, Number(e.target.value)); if (params.moveMode!=='random') resetMotion(false); }); if (params.moveMode==='presetAB') resetPreset(false); });
+  baseEl.addEventListener('input',  e=>{ params.base = Number(e.target.value); if (params.moveMode!=='random') resetMotion(false); });
+  ampxEl.addEventListener('input',  e=>{ params.ampx = Math.max(0.01, Number(e.target.value)); if (params.moveMode!=='random') resetMotion(false); });
   ampyEl.addEventListener('input',  e=>{ params.ampy = Math.max(0.01, Number(e.target.value)); });
-  ampzEl.addEventListener('input',  e=>{ params.ampz = Math.max(0.01, Number(e.target.value)); if (params.moveMode!=='random') resetMotion(false); }); if (params.moveMode==='presetAB') resetPreset(false); });
+  ampzEl.addEventListener('input',  e=>{ params.ampz = Math.max(0.01, Number(e.target.value)); if (params.moveMode!=='random') resetMotion(false); });
   randEl.addEventListener('change', e=>{ params.randomize = e.target.checked; });
 
   moveModeEl.addEventListener('change', ()=>{
     params.moveMode = moveModeEl.value;
     resetMotion(true);
-  });
-    } else {
-      pickNewTarget(false);
-    }
   });
 
   repeatAEl.addEventListener('input', ()=>{
@@ -385,9 +381,7 @@
     if (audioCtx.state==='suspended') audioCtx.resume();
     resetMotion(true);
   });
-    if (params.moveMode === 'presetAB') resetPreset(true); else { pickNewTarget(false); playTurnTick(); }
-  });
-  centerBtn.addEventListener('click', ()=> { resetMotion(true); }); else pickNewTarget(false); });
+  centerBtn.addEventListener('click', ()=> { resetMotion(true); });
 
   // ---------- Audio: Web Audio graph (bg loop + tick) ----------
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -612,15 +606,24 @@
       } else if (params.randomize){
         pickNewTarget(false);
       }
-    } else if (params.randomize){
-        pickNewTarget(false);
-      }
     }
 
     if (screenGroup.visible) updateScreenTransform();
 
     renderer.render(scene, camera);
   });
+
+  // ---------- Minimal self-tests (console) ----------
+  (function selfTests(){
+    try{
+      console.assert(document.getElementById('moveMode') instanceof HTMLSelectElement, 'moveMode select exists');
+      const basis = computeBasis();
+      const mobA = buildMobiusPath(basis, 'A');
+      console.assert(Array.isArray(mobA) && mobA.length > 2, 'Mobius A builds points');
+      const patA = buildPatternA(basis);
+      console.assert(patA.length === 5, 'Pattern A has 5 waypoints');
+    }catch(e){ console.warn('Self-tests failed:', e); }
+  })();
 </script>
 </body>
 </html>
